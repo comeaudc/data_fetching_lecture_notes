@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <label>
+      Input:
+      <input type="text" id="myInput" />
+    </label>
+    <button id="myBtn" type="button">Test it Out</button>
+
+    <script>
+      let request;
+
+      document.getElementById("myBtn").addEventListener("click", testAsyncRequest);
+
+      async function testAsyncRequest() {
+        try {
+          let inputVal = document.getElementById("myInput").value;
+
+          let options = {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: JSON.stringify({
+              data: inputVal
+            }),
+          };
+
+          let response = await fetch(
+            "https://jsonplaceholder.typicode.com/todos",
+            options
+          );
+
+          response = await response.text();
+
+          alert(response);
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+
+      function testRequest() {
+        // Creates our request Object
+        request = new XMLHttpRequest();
+
+        if (!request) {
+          alert("Failed to create an XMLHttpRequest Object.");
+          return false;
+        }
+
+        request.onreadystatechange = alertResponse;
+
+        // putting information into request object
+        request.open("POST", "https://jsonplaceholder.typicode.com/todos");
+
+        // set header information about request
+        request.setRequestHeader(
+          "Content-Type",
+          "application/x-www-form-urlencoded"
+        );
+
+        let inputVal = document.getElementById("myInput").value;
+        let encodedVal = encodeURIComponent(inputVal);
+        //actually the request being sent
+        request.send(`data=${encodedVal}`);
+      }
+
+      function alertResponse() {
+        if (request.readyState === XMLHttpRequest.DONE) {
+          if (request.status === 200 || request.status === 201) {
+            alert(request.responseText);
+            // // Change the way we handle the response data.
+            // const xmlDoc = request.responseXML;
+            // const doc_root = xmlDoc.querySelector("root");
+            // let data = doc_root.firstChild.data;
+
+            // alert(data);
+          } else {
+            alert(
+              "The request returned a status other than 200 OK: " +
+                request.status
+            );
+          }
+        }
+      }
+    </script>
+  </body>
+</html>
